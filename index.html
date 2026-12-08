@@ -1180,6 +1180,30 @@
         bg.addColorStop(1, lerpHex(lerpHex(theme.bgBot, "#50355c", wG), "#171006", wL));
         ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
 
+        /* grove preset: a true dusk sky over the base gradient — deep
+           indigo at the top, violet through the middle, and a warm
+           amber / pink-orange band resting just above the horizon.
+           Alpha follows the style weight so the crossfade stays smooth;
+           the forest silhouettes (#2a3468 / #131b3d) and the snowfield
+           are drawn after this and stay darker than the sky. The band
+           is kept muted so it never outshines the tree, the fairy
+           lights, or the ignition peak. */
+        if (wG > 0.01){
+          ctx.save();
+          ctx.globalAlpha = wG;
+          var dusk = ctx.createLinearGradient(0,0,0,H);
+          dusk.addColorStop(0, "#16204a");
+          dusk.addColorStop(0.28, "#2c2a5f");
+          dusk.addColorStop(0.52, "#4e4188");
+          dusk.addColorStop(0.68, "#75579c");
+          dusk.addColorStop(0.79, "#a8667f");
+          dusk.addColorStop(0.87, "#e08d5c");
+          dusk.addColorStop(0.93, "#bd6f52");
+          dusk.addColorStop(1, "#4e3349");
+          ctx.fillStyle = dusk; ctx.fillRect(0,0,W,H);
+          ctx.restore();
+        }
+
         // crescent moon, upper right: layered halo, silver crescent, tiny companion star
         ctx.save();
         ctx.globalAlpha = (wF + wG*0.45) * (1 - wL*0.92);
