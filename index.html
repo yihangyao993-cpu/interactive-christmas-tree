@@ -23,6 +23,7 @@
       html[data-theme="gold"]{ --accent:#ffd166; --accent-2:#ffe9b0; --panel:rgba(24,16,4,.66); --panel-line:rgba(255,209,102,.22); }
       html[data-theme="ice"]{ --accent:#bfe9ff; --accent-2:#7fd8ff; --panel:rgba(4,20,34,.62); --panel-line:rgba(160,220,255,.2); }
       html[data-theme="pink"]{ --accent:#ffc2dd; --accent-2:#ff9ec7; --panel:rgba(28,8,24,.6); --panel-line:rgba(255,170,210,.2); }
+      html[data-theme="grove"]{ --accent:#ffc98a; --accent-2:#a8c8ff; --panel:rgba(14,16,42,.62); --panel-line:rgba(190,180,255,.2); }
 
       *{ box-sizing:border-box; }
       html,body{ height:100%; }
@@ -230,6 +231,22 @@
       }
       html[data-theme="gold"] .sheet{ background:linear-gradient(180deg, rgba(34,24,6,.97), rgba(16,11,3,.97)); }
       html[data-theme="pink"] .sheet{ background:linear-gradient(180deg, rgba(40,14,32,.97), rgba(18,6,16,.97)); }
+      html[data-theme="grove"] .sheet{ background:linear-gradient(180deg, rgba(26,26,56,.97), rgba(10,10,28,.97)); }
+
+      /* style presets: while a full preset style is active, the shape and
+         theme controls grey out — they are part of the preset */
+      #presetZone{ transition:opacity .35s ease; }
+      #presetZone.locked{ opacity:.42; }
+      #presetZone.locked button{ pointer-events:none; }
+      /* photo frames follow the active style */
+      body[data-style="luxe"] .card figure{
+        background:linear-gradient(165deg,#f7e096,#d9b45f 52%,#a87f2e);
+        box-shadow:0 18px 38px rgba(0,0,0,.6), 6px 10px 22px rgba(0,0,0,.4), 0 0 0 1px rgba(255,225,150,.55), 0 0 22px rgba(255,190,80,.22);
+      }
+      body[data-style="grove"] .card figure{
+        background:#f8f1de;
+        box-shadow:0 18px 38px rgba(0,0,0,.55), 6px 10px 22px rgba(0,0,0,.35), 0 0 0 1px rgba(46,110,70,.4);
+      }
       .sheet h2{ margin:0 0 6px; font-family:var(--serif); font-size:23px; letter-spacing:.12em; font-weight:900; }
       .sheet h2 span{ color:var(--accent); }
       .sheet p.sub{ margin:0 0 6px; font-size:13px; color:var(--ink-dim); line-height:1.7; }
@@ -457,18 +474,24 @@
         <h2>更多 <span>定制</span></h2>
         <p class="live-note"><i aria-hidden="true"></i>面板开着也能看树 — 所有改动实时生效</p>
 
+        <label>风格</label>
+        <div class="chips" id="styleChips" role="group" aria-label="选择风格"></div>
+        <p class="note" id="styleNote">霜晶松树下，树形与配色可以继续单独调整；另两种是完整预设。</p>
+
         <label for="nameInput">名字</label>
         <input id="nameInput" type="text" maxlength="14" placeholder="给这棵树起个名字" />
 
-        <label>树形</label>
-        <div class="chips" id="shapeChips" role="group" aria-label="选择树形"></div>
+        <div id="presetZone">
+          <label>树形</label>
+          <div class="chips" id="shapeChips" role="group" aria-label="选择树形"></div>
 
-        <label>配色</label>
-        <div class="theme-row" role="group" aria-label="选择配色">
-          <button class="theme-opt" type="button" data-set-theme="aurora" aria-pressed="false"><span class="dot t-aurora" aria-hidden="true"></span>星夜极光</button>
-          <button class="theme-opt" type="button" data-set-theme="gold" aria-pressed="false"><span class="dot t-gold" aria-hidden="true"></span>鎏金奢华</button>
-          <button class="theme-opt" type="button" data-set-theme="ice" aria-pressed="false"><span class="dot t-ice" aria-hidden="true"></span>冰雪冷调</button>
-          <button class="theme-opt" type="button" data-set-theme="pink" aria-pressed="true"><span class="dot t-pink" aria-hidden="true"></span>粉色梦幻</button>
+          <label>配色</label>
+          <div class="theme-row" role="group" aria-label="选择配色">
+            <button class="theme-opt" type="button" data-set-theme="aurora" aria-pressed="false"><span class="dot t-aurora" aria-hidden="true"></span>星夜极光</button>
+            <button class="theme-opt" type="button" data-set-theme="gold" aria-pressed="false"><span class="dot t-gold" aria-hidden="true"></span>鎏金奢华</button>
+            <button class="theme-opt" type="button" data-set-theme="ice" aria-pressed="false"><span class="dot t-ice" aria-hidden="true"></span>冰雪冷调</button>
+            <button class="theme-opt" type="button" data-set-theme="pink" aria-pressed="true"><span class="dot t-pink" aria-hidden="true"></span>粉色梦幻</button>
+          </div>
         </div>
 
         <label>照片 · 挂几张</label>
@@ -505,7 +528,7 @@
           <button class="btn primary" id="giftLinkBtn" type="button">生成专属链接并复制</button>
         </div>
         <input id="giftLinkOut" type="text" readonly placeholder="专属链接会生成在这里" style="margin-top:10px" />
-        <p class="note">自选照片仅在本机显示，对方打开看到的是默认照片。链接会带上 TA 的名字、你的祝福，还有当前的树形、配色和照片数量。</p>
+        <p class="note">自选照片仅在本机显示，对方打开看到的是默认照片。链接会带上 TA 的名字、你的祝福，还有当前的风格、树形、配色和照片数量。</p>
 
         <div class="row">
           <button class="btn" id="giftClose" type="button">完成</button>
@@ -636,6 +659,41 @@
         return t;
       }
 
+      /* ---------------- switchable styles ----------------
+         frost = the original branch-skeleton tree in pink-purple night.
+         grove = a fuller, rounder decorated tree standing in a twilight
+         snowy forest (distant pine silhouettes, snowfield, warm fairy
+         lights that breathe). luxe = a dense dark-green + champagne-gold
+         Fibonacci spiral cone with stronger glow. Every particle carries
+         a branch position AND cone positions; styleMix eases between the
+         forms so switching rearranges the whole tree smoothly — particle
+         drift + background crossfade, never a hard cut. */
+      var styleName = "frost";
+      var styleMix = { frost:1, grove:0, luxe:0 };
+      var GROVE_LEAF = ["#1e6b41","#2c8a52","#17573a","#3aa768","#256f47"];
+      var GROVE_LIGHT = ["#ffd98a","#ffc46b","#ffe9b0"];
+      var GROVE_ORN = ["#e2483d","#ffd166","#fff3d6"];
+      var LUXE_LEAF = ["#0d4d2e","#14663f","#0a3d26","#1a7a4a","#0f5a36"];
+      var LUXE_LIGHT = ["#ffd166","#ffe9b0","#ffca55"];
+      var LUXE_ORN = ["#ffd166","#fff3d6","#ffe9b0","#d94f3d"];
+      function styleColor(p){
+        var arr = null;
+        if (styleName === "grove") arr = p.role === "light" ? GROVE_LIGHT : (p.role === "orn" ? GROVE_ORN : GROVE_LEAF);
+        else if (styleName === "luxe") arr = p.role === "light" ? LUXE_LIGHT : (p.role === "orn" ? LUXE_ORN : LUXE_LEAF);
+        if (arr) return arr[Math.min(arr.length - 1, (p.cRand*arr.length)|0)];
+        return slotCol(p.slot, p.gold);
+      }
+      /* cone silhouette profile (radius factor, before the 0.36 scale),
+         blended between the two preset profiles by the live weights */
+      function coneProf(v){
+        var cf = styleMix.grove + styleMix.luxe;
+        if (cf < 0.001) return Math.pow(1 - v, 0.9);
+        return (Math.pow(1 - v, 0.80)*1.10*styleMix.grove + Math.pow(1 - v, 1.02)*styleMix.luxe)/cf;
+      }
+      function silhouetteR(v){
+        return shapeRadius(v)*styleMix.frost + Math.pow(1 - v, 0.80)*1.10*styleMix.grove + Math.pow(1 - v, 1.02)*styleMix.luxe;
+      }
+
       /* ---------------- sprites ---------------- */
       function makeSprite(color){
         var c = document.createElement("canvas"); c.width = c.height = 64;
@@ -658,6 +716,9 @@
         theme.leaf.forEach(function(col){ sprites[col] = makeSprite(col); });
         theme.orn.forEach(function(col){ if(!sprites[col]) sprites[col] = makeSprite(col); });
         theme.branch.forEach(function(col){ if(!sprites[col]) sprites[col] = makeSprite(col); });
+        [GROVE_LEAF, GROVE_LIGHT, GROVE_ORN, LUXE_LEAF, LUXE_LIGHT, LUXE_ORN].forEach(function(arr){
+          arr.forEach(function(col){ if(!sprites[col]) sprites[col] = makeSprite(col); });
+        });
         // champagne-gold sprites for the spiral ribbon and the tip lights
         sprites.__ribbon = makeSprite("#ffcf7d");
         sprites.__gold = makeSprite("#ffd98a");
@@ -763,6 +824,14 @@
       var N = REDUCED ? 2400 : (isMobile ? 4800 : 7800);
       var parts = [];
       function rand(a,b){ return a + Math.random()*(b-a); }
+      function lerpHex(a, b, t){        var an = parseInt(a.slice(1), 16), bn = parseInt(b.slice(1), 16);
+        var ar = (an >> 16) & 255, ag = (an >> 8) & 255, ab = an & 255;
+        var r = Math.round(ar + (((bn >> 16) & 255) - ar)*t);
+        var g = Math.round(ag + (((bn >> 8) & 255) - ag)*t);
+        var bl = Math.round(ab + ((bn & 255) - ab)*t);
+        return "rgb(" + r + "," + g + "," + bl + ")";
+      }
+      function lerpN(a, b, t){ return a + (b - a)*t; }
       /* ---------------- branch skeleton ----------------
          The tree is no longer a filled cone: it is built from 7 tiers of
          branch clusters. Every branch is an arc that leaves the trunk,
@@ -854,8 +923,16 @@
           cnx = Math.cos(nAng)*nr*1.45; cnz = Math.sin(nAng)*nr*1.45;
           cny = (rand(-1,1) + rand(-1,1)) * 0.5 * 0.16 * (1 - nr*0.55);
         }
+        var cgV = Math.pow(Math.random(), 0.92);
+        var clV = Math.pow(Math.random(), 0.95);
         parts.push({
           br:br, seg:seg, t:tt, v:bp0.v, ang:br.ang,
+          /* cone-form coordinates for the two preset styles: grove fills
+             the volume on a golden-angle spiral, luxe hugs a tight shell */
+          gV: cgV, gAng: i*2.39996 + cgV*1.1 + rand(-0.08,0.08), gRf: 0.30 + 0.70*Math.sqrt(Math.random()),
+          lV: clV, lAng: i*2.39996 + clV*2.3 + rand(-0.08,0.08), lRf: 0.70 + 0.30*Math.random(),
+          role: gold ? "light" : (Math.random() < 0.09 ? "light" : (Math.random() < 0.08 ? "orn" : "leaf")),
+          cix: i, cRand: Math.random(),
           jr:rand(-0.013,0.013), ja:rand(-0.035,0.035), jv:rand(-0.008,0.008),
           glow:glow, gold:gold, slot:slot,
           layer:br.layer,
@@ -874,8 +951,24 @@
          (hue deepens, never sums to white); only the sparse pale tips and
          the few champagne-gold tip lights keep additive glow, at budgeted
          brightness, and never in the topmost band */
-      var coreParts = parts.filter(function(p){ return !p.glow || p.v > 0.90; });
-      var glowParts = parts.filter(function(p){ return p.glow && p.v <= 0.90; });
+      var coreParts = [], glowParts = [];
+      function glowFor(p){
+        if (styleName === "luxe"){
+          /* dense sparkle, but the crown cap stays: no white pooling */
+          return p.lV <= 0.92 && (p.role !== "leaf" || p.glow || p.cix % 6 === 0);
+        }
+        if (styleName === "grove") return p.role === "light" || p.gold;
+        return p.glow && p.v <= 0.90;
+      }
+      function splitParts(){
+        coreParts = parts.filter(function(p){ return !glowFor(p); });
+        glowParts = parts.filter(function(p){ return glowFor(p); });
+      }
+      splitParts();
+      function applyStyleColors(){
+        parts.forEach(function(p){ p.col = styleColor(p); });
+        buildSprites();
+      }
       /* champagne tip lights: a sparse few, sitting on branch tips only */
       var ORN = isMobile ? 22 : 30;
       var orns = [];
@@ -884,10 +977,22 @@
         var oseg = (obr.forks.length && Math.random() < 0.3) ? 1 + ((Math.random()*obr.forks.length)|0) : 0;
         orns.push({
           br:obr, seg:oseg, t:rand(0.88,1.0),
+          gV: Math.pow(Math.random(), 0.9), gAng: rand(0, Math.PI*2),
+          lV: Math.pow(Math.random(), 0.9), lAng: rand(0, Math.PI*2),
           ra: (j/ORN)*Math.PI*2 + rand(-0.06,0.06),
           nx: rand(-1.5,1.5), ny: rand(-0.5,0.65), nz: rand(-1.5,1.5),
           size: rand(2.4,4.4), tw: rand(0,Math.PI*2), delay: Math.random()*0.3
         });
+      }
+      /* coloured baubles riding the cone surface in the preset styles:
+         red / gold / cream in the grove, champagne gold (a rare red) in luxe */
+      var balls = [];
+      var BALLN = isMobile ? 18 : 26;
+      for (var bj=0; bj<BALLN; bj++){
+        balls.push({ v: rand(0.10, 0.88), ang: rand(0, Math.PI*2),
+          gCol: GROVE_ORN[bj % GROVE_ORN.length],
+          lCol: bj % 5 === 4 ? "#d94f3d" : LUXE_ORN[bj % 3],
+          size: rand(3.2, 5.4), tw: rand(0, Math.PI*2) });
       }
       /* golden ribbon: a champagne light-band spiralling from base to top,
          hugging the silhouette (the reference tree's signature detail) */
@@ -907,8 +1012,7 @@
       var trunkPts = [];
       for (var tq=0; tq<26; tq++) trunkPts.push({ v:(tq/26)*0.1, ox:rand(-0.012,0.012), oz:rand(-0.012,0.012) });
       function recolor(){
-        parts.forEach(function(p){ p.col = slotCol(p.slot, p.gold); });
-        buildSprites();
+        applyStyleColors();
       }
 
       /* background stars */
@@ -930,6 +1034,42 @@
           spr: (Math.random()*flakeSprites.length)|0,
           swayPh: rand(0,6.28)
         });
+      }
+      /* grove preset backdrop: two deterministic layers of pine silhouettes
+         for the twilight forest horizon */
+      function makeForest(hMin, hMax, seed){
+        var s = seed;
+        function srnd(){ s = (s*16807) % 2147483647; return s/2147483647; }
+        var arr = [], x = -0.04;
+        while (x < 1.05){
+          var h = hMin + srnd()*(hMax - hMin);
+          arr.push({ x:x, h:h, w: h*(0.30 + srnd()*0.14), lean:(srnd() - 0.5)*0.03 });
+          x += h*0.34 + srnd()*0.012;
+        }
+        return arr;
+      }
+      var forestFar = makeForest(0.085, 0.15, 1237);
+      var forestNear = makeForest(0.14, 0.26, 7331);
+      function drawForest(layer, basePx, color, alpha){
+        if (alpha <= 0.01) return;
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        for (var fi2=0; fi2<layer.length; fi2++){
+          var tr2 = layer[fi2];
+          var px = tr2.x*W, ph2 = tr2.h*H, pw = tr2.w*H;
+          ctx.save();
+          ctx.translate(px, basePx);
+          ctx.transform(1, 0, tr2.lean, 1, 0, 0);
+          ctx.fillRect(-pw*0.03, -ph2*0.10, pw*0.06, ph2*0.10);
+          for (var tier=0; tier<3; tier++){
+            var tw2 = pw*(1 - tier*0.24), ty0 = -ph2*(0.08 + tier*0.27), ty1 = -ph2*(0.52 + tier*0.27);
+            ctx.beginPath();
+            ctx.moveTo(-tw2/2, ty0); ctx.lineTo(0, ty1); ctx.lineTo(tw2/2, ty0); ctx.closePath(); ctx.fill();
+          }
+          ctx.restore();
+        }
+        ctx.restore();
       }
       /* pointer trail dust */
       var trail = [];
@@ -1007,6 +1147,14 @@
           shapeMix[sk] += (goal - shapeMix[sk]) * Math.min(1, dt*2.6);
           if (Math.abs(shapeMix[sk] - goal) < 0.002) shapeMix[sk] = goal;
         }
+        // ease style crossfade: particles drift between branch and cone
+        // forms while the background palette crossfades with them
+        for (var sy in styleMix){
+          var sgoal = (sy === styleName) ? 1 : 0;
+          styleMix[sy] += (sgoal - styleMix[sy]) * Math.min(1, dt*2.2);
+          if (Math.abs(styleMix[sy] - sgoal) < 0.002) styleMix[sy] = sgoal;
+        }
+        var wF = styleMix.frost, wG = styleMix.grove, wL = styleMix.luxe;
         var twistNow = shapeTwist();
 
         if (!dragging){
@@ -1025,12 +1173,16 @@
         var nebScale = Math.min(1, W/(treeH*3.05));
         lastTreeH = treeH; lastBaseY = baseY;
 
-        /* ---- background ---- */
+        /* ---- background: palette crossfades with the style weights ---- */
         var bg = ctx.createLinearGradient(0,0,0,H);
-        bg.addColorStop(0, theme.bgTop); bg.addColorStop(0.55, theme.bgMid); bg.addColorStop(1, theme.bgBot);
+        bg.addColorStop(0, lerpHex(lerpHex(theme.bgTop, "#121933", wG), "#060504", wL));
+        bg.addColorStop(0.55, lerpHex(lerpHex(theme.bgMid, "#2c2852", wG), "#0c0906", wL));
+        bg.addColorStop(1, lerpHex(lerpHex(theme.bgBot, "#50355c", wG), "#171006", wL));
         ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
 
         // crescent moon, upper right: layered halo, silver crescent, tiny companion star
+        ctx.save();
+        ctx.globalAlpha = (wF + wG*0.45) * (1 - wL*0.92);
         var moonX = W*0.845, moonY = H*0.135, moonR = Math.min(30, W*0.045);
         var mg = ctx.createRadialGradient(moonX,moonY,0,moonX,moonY,moonR*4.6);
         mg.addColorStop(0,"rgba(238,246,255,.42)"); mg.addColorStop(0.3,"rgba(214,234,255,.12)"); mg.addColorStop(1,"rgba(214,234,255,0)");
@@ -1046,7 +1198,7 @@
         // companion sparkle star
         var spx = moonX - moonR*2.1, spy = moonY + moonR*1.15, spr2 = moonR*0.34*(0.85 + 0.15*Math.sin(t*2.2));
         ctx.save();
-        ctx.globalAlpha = 0.75 + 0.25*Math.sin(t*2.2);
+        ctx.globalAlpha = (0.75 + 0.25*Math.sin(t*2.2)) * (wF + wG*0.45) * (1 - wL*0.92);
         ctx.strokeStyle = "rgba(255,244,214,.95)"; ctx.lineWidth = 1.4; ctx.lineCap = "round";
         ctx.beginPath();
         ctx.moveTo(spx - spr2, spy); ctx.lineTo(spx + spr2, spy);
@@ -1055,15 +1207,16 @@
         ctx.fillStyle = "#fff3cf";
         ctx.beginPath(); ctx.arc(spx, spy, 1.6, 0, 6.283); ctx.fill();
         ctx.restore();
+        ctx.restore();
 
-        // aurora ribbons
+        // aurora ribbons (frost style only — they fade out for the presets)
         ctx.save();
         ctx.globalCompositeOperation = "screen";
         for (var b=0;b<3;b++){
           var bandY = H*(0.05 + b*0.085);
           var amp = H*(0.045 + b*0.02);
           var drift = Math.sin(t*0.11 + b*1.7)*W*0.03;
-          var alpha = (0.10 + 0.045*Math.sin(t*0.35 + b*2.1)) * (b===2?0.65:1);
+          var alpha = (0.10 + 0.045*Math.sin(t*0.35 + b*2.1)) * (b===2?0.65:1) * wF;
           var grad = ctx.createLinearGradient(0, bandY-amp*3.4, 0, bandY+amp*4.6);
           grad.addColorStop(0, theme.aurora[b%3] + "0)");
           grad.addColorStop(0.45, theme.aurora[b%3] + alpha + ")");
@@ -1085,15 +1238,37 @@
         ctx.fillStyle = "#eaf3ff";
         for (var si=0; si<stars.length; si++){
           var st = stars[si];
-          ctx.globalAlpha = 0.35 + 0.55*Math.abs(Math.sin(t*st.ts + st.tw));
+          ctx.globalAlpha = (0.35 + 0.55*Math.abs(Math.sin(t*st.ts + st.tw))) * (1 - wL*0.45);
           ctx.beginPath(); ctx.arc(st.x*W, st.y*H, st.r, 0, 6.283); ctx.fill();
         }
         ctx.globalAlpha = 1;
 
-        // snowy ground + reflection glow
+        /* grove preset: the tree stands in a place — a warm twilight band
+           on the horizon, two layers of pine silhouettes, a snowfield */
+        if (wG > 0.01){
+          var horizonY = baseY + treeH*0.03;
+          var twg = ctx.createRadialGradient(cx, horizonY, 0, cx, horizonY, treeH*1.05);
+          twg.addColorStop(0, "rgba(255,158,120," + (0.20*wG).toFixed(3) + ")");
+          twg.addColorStop(1, "rgba(255,158,120,0)");
+          ctx.fillStyle = twg; ctx.fillRect(0, horizonY - treeH*1.05, W, treeH*1.05);
+          drawForest(forestFar, horizonY, "#2a3468", 0.75*wG);
+          var sgr = ctx.createLinearGradient(0, horizonY, 0, H);
+          sgr.addColorStop(0, "rgba(206,220,246," + (0.92*wG).toFixed(3) + ")");
+          sgr.addColorStop(0.25, "rgba(168,186,226," + (0.85*wG).toFixed(3) + ")");
+          sgr.addColorStop(1, "rgba(110,128,180," + (0.9*wG).toFixed(3) + ")");
+          ctx.fillStyle = sgr; ctx.fillRect(0, horizonY, W, H - horizonY);
+          drawForest(forestNear, horizonY + treeH*0.012, "#131b3d", 0.96*wG);
+        }
+
+        // snowy ground + reflection glow (colour follows the style)
+        var gndM = theme.ground.match(/\d+/g);
+        var gndR = Math.round(lerpN(lerpN(+gndM[0], 196, wG), 255, wL));
+        var gndG = Math.round(lerpN(lerpN(+gndM[1], 210, wG), 205, wL));
+        var gndB = Math.round(lerpN(lerpN(+gndM[2], 240, wG), 120, wL));
+        var groundPre = "rgba(" + gndR + "," + gndG + "," + gndB + ",";
         var gg = ctx.createRadialGradient(cx, baseY+treeH*0.06, 0, cx, baseY+treeH*0.06, treeH*0.85);
         var glowF = 0.3 + 0.7*ignite;
-        gg.addColorStop(0, theme.ground + (0.15*glowF) + ")"); gg.addColorStop(0.5, theme.ground + (0.05*glowF) + ")"); gg.addColorStop(1, theme.ground + "0)");
+        gg.addColorStop(0, groundPre + (0.15*glowF) + ")"); gg.addColorStop(0.5, groundPre + (0.05*glowF) + ")"); gg.addColorStop(1, groundPre + "0)");
         ctx.fillStyle = gg;
         ctx.save();
         ctx.translate(cx, baseY+treeH*0.05); ctx.scale(1, 0.235);
@@ -1101,13 +1276,18 @@
         ctx.restore();
         var sg = ctx.createLinearGradient(0, H*0.8, 0, H);
         sg.addColorStop(0,"rgba(190,220,255,0)"); sg.addColorStop(1,"rgba(190,220,255,.13)");
-        ctx.fillStyle = sg; ctx.fillRect(0, H*0.8, W, H*0.2);
+        ctx.fillStyle = sg; ctx.globalAlpha = 1 - wL*0.6; ctx.fillRect(0, H*0.8, W, H*0.2); ctx.globalAlpha = 1;
 
         // breathing halo behind tree — kept small and faint so it can never
-        // wash the upper branches into a white blob
+        // wash the upper branches into a white blob; colour and strength
+        // follow the style (luxe glows gold, one notch stronger, still capped)
+        var haloM = theme.halo.match(/\d+/g);
+        var haloPre = "rgba(" + Math.round(lerpN(lerpN(+haloM[0], 168, wG), 255, wL)) + "," +
+          Math.round(lerpN(lerpN(+haloM[1], 140, wG), 196, wL)) + "," +
+          Math.round(lerpN(lerpN(+haloM[2], 220, wG), 90, wL)) + ",";
         var haloR = treeH*(0.52 + 0.02*Math.sin(t*0.9)) * (1-morph*0.25);
         var hg = ctx.createRadialGradient(cx, baseY-treeH*0.5, 0, cx, baseY-treeH*0.5, haloR);
-        hg.addColorStop(0, theme.halo + (0.05*(1-morph*0.5)*(0.25 + 0.75*ignite)) + ")"); hg.addColorStop(1, theme.halo + "0)");
+        hg.addColorStop(0, haloPre + (0.05*(1-morph*0.5)*(0.25 + 0.75*ignite)*(wF + wG*0.8 + wL*1.7)) + ")"); hg.addColorStop(1, haloPre + "0)");
         ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(cx, baseY-treeH*0.5, haloR, 0, 6.283); ctx.fill();
 
         /* ---- particles ---- */
@@ -1136,6 +1316,19 @@
           var txp = Math.cos(tang) * (bp.r + p.jr) + sway;
           var tzp = Math.sin(tang) * (bp.r + p.jr);
           var typ = bp.v + p.jv;
+          /* preset styles: blend the branch position toward the particle's
+             cone position — grove fuller and rounder, luxe a tight spiral
+             shell — so the whole tree rearranges itself while switching */
+          var cfMix = styleMix.grove + styleMix.luxe;
+          if (cfMix > 0.003){
+            var cvv = (p.gV*styleMix.grove + p.lV*styleMix.luxe)/cfMix;
+            var crf = (p.gRf*styleMix.grove + p.lRf*styleMix.luxe)/cfMix;
+            var cang = (p.gAng*styleMix.grove + p.lAng*styleMix.luxe)/cfMix;
+            var crad = coneProf(cvv)*0.36*crf;
+            txp = txp*(1 - cfMix) + Math.cos(cang)*crad*cfMix;
+            tzp = tzp*(1 - cfMix) + Math.sin(cang)*crad*cfMix;
+            typ = typ*(1 - cfMix) + cvv*cfMix;
+          }
           var nxp = (morphTarget===1 && formed===false) ? p.ex : p.nx;
           var nzp = (morphTarget===1 && formed===false) ? p.ez : p.nz;
           if (lt > 0 && formed){
@@ -1149,11 +1342,17 @@
           var cyPx = baseY + (nebCY - baseY)*lt;
           var pr = project(mx*treeH, my*treeH, mz*treeH, cyPx);
           var twinkle = 0.55 + 0.45*Math.sin(t*p.tws*2 + p.tw);
+          /* grove fairy lights breathe slowly instead of twinkling */
+          if (p.role === "light" && styleMix.grove > 0.01){
+            var breath = 0.5 + 0.5*Math.sin(t*0.85 + p.tw*3.7);
+            twinkle = twinkle*(1 - styleMix.grove) + breath*styleMix.grove;
+          }
           /* the crown is sparse by construction; still fade the very top
              so nothing can pool into a white cap under the star */
-          var topT = smooth((p.v - 0.80)/0.20);
-          var size = p.size * pr.sc * (2.4 + twinkle*1.4) * (1 + lt*0.4) * (isMobile ? 0.82 : 1) * (p.gold ? 1.25 : 1) * (1 - topT*0.45);
-          return { pr:pr, size:size, twinkle:twinkle, lt:lt, topT:topT };
+          var topT = smooth((typ - 0.80)/0.20);
+          var size = p.size * pr.sc * (2.4 + twinkle*1.4) * (1 + lt*0.4) * (isMobile ? 0.82 : 1) * (p.gold ? 1.25 : 1) * (1 - topT*0.45)
+            * (1 + (p.role === "light" ? 0.35 : (p.role === "orn" ? 0.2 : 0)) * (styleMix.grove + styleMix.luxe));
+          return { pr:pr, size:size, twinkle:twinkle, lt:lt, topT:topT, fv:typ };
         }
         var i2, p;
         /* pass 1 — branch particles in plain source-over: overlaps deepen
@@ -1166,8 +1365,8 @@
           /* top band: alpha pressed down harder and the ignition gain capped,
              so even mid-ritual the treetop can never flare brighter than the
              star flash that ends it */
-          var lf1 = litF(p.v);
-          if (p.v > 0.86 && lf1 > 0.85) lf1 = 0.85;
+          var lf1 = litF(pl.fv);
+          if (pl.fv > 0.86 && lf1 > 0.85) lf1 = 0.85;
           ctx.globalAlpha = Math.min(1, (0.34 + 0.40*pl.twinkle) * (0.9 - pl.lt*0.15) * (0.66 + 0.34*pl.pr.sc) * (isMobile ? 0.9 : 1) * p.shade * (1 - pl.topT*0.58) * lf1);
           ctx.drawImage(sprites[p.col], pl.pr.x - pl.size, pl.pr.y - pl.size, pl.size*2, pl.size*2);
         }
@@ -1177,7 +1376,7 @@
         for (i2=0;i2<glowParts.length;i2++){
           p = glowParts[i2];
           var pl2 = placeParticle(p);
-          ctx.globalAlpha = Math.min(1, (0.30 + 0.50*pl2.twinkle) * (0.9 - pl2.lt*0.15) * (0.62 + 0.38*pl2.pr.sc) * (isMobile ? 0.85 : 1) * p.shade * (p.gold ? 0.55 : 0.34) * (1 - pl2.topT*0.5) * litF(p.v));
+          ctx.globalAlpha = Math.min(1, (0.30 + 0.50*pl2.twinkle) * (0.9 - pl2.lt*0.15) * (0.62 + 0.38*pl2.pr.sc) * (isMobile ? 0.85 : 1) * p.shade * (p.gold ? 0.55 : 0.34) * (p.role === "light" ? (1 + styleMix.grove*0.9 + styleMix.luxe*0.5) : 1) * (1 - pl2.topT*0.5) * litF(pl2.fv));
           ctx.drawImage(sprites[p.col], pl2.pr.x - pl2.size, pl2.pr.y - pl2.size, pl2.size*2, pl2.size*2);
         }
         // trunk
@@ -1192,6 +1391,15 @@
           var olt = smooth((morph - o.delay)/(1 - o.delay));
           var obp = branchPoint(o.br, o.seg, o.t);
           var ox = Math.cos(obp.ang)*obp.r, oz = Math.sin(obp.ang)*obp.r, oy = obp.v;
+          var ocf = styleMix.grove + styleMix.luxe;
+          if (ocf > 0.003){
+            var ovv = (o.gV*styleMix.grove + o.lV*styleMix.luxe)/ocf;
+            var oang = (o.gAng*styleMix.grove + o.lAng*styleMix.luxe)/ocf;
+            var orad = coneProf(ovv)*0.36*1.04;
+            ox = ox*(1 - ocf) + Math.cos(oang)*orad*ocf;
+            oz = oz*(1 - ocf) + Math.sin(oang)*orad*ocf;
+            oy = oy*(1 - ocf) + ovv*ocf;
+          }
           var ringA = o.ra + nebSpin;
           var orx = Math.cos(ringA)*1.06*nebScale, orz = Math.sin(ringA)*1.06*nebScale;
           var omx = ox + (orx - ox)*olt;
@@ -1209,11 +1417,11 @@
         }
         /* golden ribbon spiralling up the tree: bright on the front face,
            dimmed where it wraps behind, dissolving as the tree scatters */
-        var ribFade = 1 - smooth((morph - 0.04)/0.9);
+        var ribFade = (1 - smooth((morph - 0.04)/0.9)) * (styleMix.frost + styleMix.luxe + styleMix.grove*0.3);
         if (ribFade > 0.01){
           for (var rbi=0; rbi<rib.length; rbi++){
             var rp = rib[rbi];
-            var rrad = shapeRadius(rp.v)*0.36*1.05;
+            var rrad = silhouetteR(rp.v)*0.36*1.05;
             var rang = rp.ang + rp.v*twistNow;
             var rpr = project(Math.cos(rang)*rrad*treeH, rp.v*treeH, Math.sin(rang)*rrad*treeH, baseY + (nebCY-baseY)*morph);
             var rFront = Math.max(0, Math.min(1, 0.5 - rpr.d/(2*Math.max(30, rrad*treeH))));
@@ -1229,6 +1437,24 @@
         }
         ctx.restore();
         ctx.globalAlpha = 1;
+
+        /* coloured baubles riding the cone surface in the preset styles */
+        var ballF = styleMix.grove + styleMix.luxe;
+        if (ballF > 0.02 && morph < 0.9){
+          for (var bi3=0; bi3<balls.length; bi3++){
+            var bl = balls[bi3];
+            var brad2 = coneProf(bl.v)*0.36*1.01;
+            var bpr = project(Math.cos(bl.ang)*brad2*treeH, bl.v*treeH, Math.sin(bl.ang)*brad2*treeH, baseY + (nebCY-baseY)*morph);
+            var bFront = Math.max(0.25, Math.min(1, 0.35 + (bpr.sc - 0.82)*2.4));
+            var bsz = bl.size * bpr.sc * (isMobile ? 0.85 : 1);
+            ctx.globalAlpha = ballF * (1 - morph) * bFront * litF(bl.v);
+            ctx.fillStyle = styleMix.grove >= styleMix.luxe ? bl.gCol : bl.lCol;
+            ctx.beginPath(); ctx.arc(bpr.x, bpr.y, bsz, 0, 6.283); ctx.fill();
+            ctx.fillStyle = "rgba(255,255,255,.55)";
+            ctx.beginPath(); ctx.arc(bpr.x - bsz*0.32, bpr.y - bsz*0.36, Math.max(0.6, bsz*0.26), 0, 6.283); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
 
         /* wrapped gifts at the base, turning with the tree, far side first */
         if (morph < 0.9){
@@ -1293,11 +1519,12 @@
         if (!REDUCED){
           bloomG.clearRect(0, 0, bloomC.width, bloomC.height);
           bloomG.drawImage(canvas, 0, 0, bloomC.width, bloomC.height);
+          var bloomA = 0.10*wF + 0.07*wG + 0.17*wL;
           ctx.save();
           ctx.globalCompositeOperation = "lighter";
-          ctx.globalAlpha = 0.10;
+          ctx.globalAlpha = bloomA;
           ctx.drawImage(bloomC, 0, 0, W, H);
-          ctx.globalAlpha = 0.05;
+          ctx.globalAlpha = bloomA*0.5;
           ctx.drawImage(bloomC, -W*0.012, -H*0.012, W*1.024, H*1.024);
           ctx.restore();
         }
@@ -1430,13 +1657,22 @@
       window.__tree = {
         setMorph:setMorph, toast:toast,
         getTheme:function(){ return theme; },
-        getShapeRadius:shapeRadius, getShapeTwist:function(){ return shapeTwist(); },
+        getShapeRadius:function(v){ return silhouetteR(v); }, getShapeTwist:function(){ return shapeTwist(); },
         setShape:function(name){
           if (!SHAPES[name]) return;
           shapeName = name; shape = SHAPES[name];
         },
         getShapeName:function(){ return shapeName; },
         getThemeName:function(){ return themeName; },
+        /* style presets: frost keeps the branch skeleton; grove / luxe
+           rearrange every particle onto their cone forms and recolour */
+        setStyle:function(name){
+          if (name !== "frost" && name !== "grove" && name !== "luxe") return;
+          styleName = name;
+          applyStyleColors();
+          splitParts();
+        },
+        getStyleName:function(){ return styleName; },
         getGeom:function(){
           var p = window.innerHeight > window.innerWidth*1.05;
           return {
@@ -1686,6 +1922,53 @@
         shapeChips.appendChild(b);
       });
 
+      /* ================= styles: frost keeps every option live; grove and
+         luxe are complete presets, so shape + theme lock while one is on ================= */
+      var STYLE_DEFS = [
+        { id:"frost", name:"霜晶松树", desc:"枝条骨架 · 粉紫夜色" },
+        { id:"grove", name:"暮色雪林", desc:"雪林场景 · 仙女灯树" },
+        { id:"luxe",  name:"鎏金奢华", desc:"墨绿鎏金 · 螺旋光锥" }
+      ];
+      var styleChips = document.getElementById("styleChips");
+      var presetZone = document.getElementById("presetZone");
+      var styleNote = document.getElementById("styleNote");
+      function applyStyle(id, silent){
+        T.setStyle(id);
+        document.body.setAttribute("data-style", id);
+        styleChips.querySelectorAll(".chip").forEach(function(c, ci){
+          c.setAttribute("aria-pressed", STYLE_DEFS[ci].id === id ? "true" : "false");
+        });
+        var preset = id !== "frost";
+        presetZone.classList.toggle("locked", preset);
+        presetZone.querySelectorAll("button").forEach(function(b){ b.disabled = preset; });
+        if (preset){
+          document.documentElement.setAttribute("data-theme", id === "luxe" ? "gold" : "grove");
+          styleNote.textContent = "「" + (id === "luxe" ? "鎏金奢华" : "暮色雪林") + "」是完整预设：树形与配色已包含在风格里，选回「霜晶松树」即可继续单独调整。";
+        } else {
+          document.documentElement.setAttribute("data-theme", T.getThemeName());
+          document.querySelectorAll("[data-set-theme]").forEach(function(b){
+            b.setAttribute("aria-pressed", b.getAttribute("data-set-theme") === T.getThemeName() ? "true" : "false");
+          });
+          styleNote.textContent = "霜晶松树下，树形与配色可以继续单独调整；另两种是完整预设。";
+        }
+        if (!silent){
+          var nm = "霜晶松树";
+          STYLE_DEFS.forEach(function(d){ if (d.id === id) nm = d.name; });
+          T.toast("风格换成「" + nm + "」");
+        }
+        setTimeout(relayout, 80); setTimeout(relayout, 700);
+      }
+      STYLE_DEFS.forEach(function(def){
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "chip";
+        b.appendChild(document.createTextNode(def.name));
+        var sm = document.createElement("small"); sm.textContent = def.desc; b.appendChild(sm);
+        b.setAttribute("aria-pressed", def.id === "frost" ? "true" : "false");
+        b.addEventListener("click", function(){ applyStyle(def.id, false); });
+        styleChips.appendChild(b);
+      });
+      document.body.setAttribute("data-style", "frost");
+
       /* gift flow: its own short sheet, opened from the dock */
       var giftSheet = document.getElementById("giftSheet");
       document.getElementById("giftBtn").addEventListener("click", function(){ giftSheet.classList.add("open"); });
@@ -1700,7 +1983,7 @@
         var payload = {
           n: document.getElementById("giftName").value.trim(),
           w: document.getElementById("giftWish").value.trim(),
-          s: T.getShapeName(), t: T.getThemeName(), c: photoCount
+          s: T.getShapeName(), t: T.getThemeName(), c: photoCount, y: T.getStyleName()
         };
         var link = GIFT_BASE + "#g=" + b64enc(JSON.stringify(payload));
         var out = document.getElementById("giftLinkOut");
@@ -2351,6 +2634,11 @@
             c2.setAttribute("aria-pressed", COUNTS[ci] === payload.c ? "true" : "false");
           });
           renderCards();
+        }
+        /* the sender's style travels too — applied last so its chrome
+           (and the dark-tree ritual below) matches what they picked */
+        if (payload.y && payload.y !== "frost"){
+          applyStyle(payload.y, true);
         }
         var nm = (payload.n || "").trim(), ws = (payload.w || "").trim();
         if (nm){
