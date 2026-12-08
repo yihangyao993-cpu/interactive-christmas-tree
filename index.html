@@ -106,7 +106,7 @@
         .themes .t{ width:21px; height:21px; min-height:21px; }
         .masthead{ padding:16px 18px 0; }
         .masthead h1{ font-size:23px; }
-        .masthead h1 .thin{ margin-bottom:5px; }
+        .masthead h1 .thin{ display:none; }
         .masthead .date{ display:none; }
         .masthead p{ font-size:11px; letter-spacing:.06em; white-space:nowrap; }
       }
@@ -135,7 +135,7 @@
       .card{
         position:fixed; z-index:12; width:clamp(64px,9.5vw,106px); pointer-events:auto;
         left:var(--tx); top:var(--ty);
-        transform:translate(-50%,0) rotate(var(--rot)) perspective(620px) rotateY(var(--ry,0deg)) scale(var(--cs,1));
+        transform:translate(calc(-50% + var(--px,0px)),0) rotate(var(--rot)) perspective(620px) rotateY(var(--ry,0deg)) scale(var(--cs,1));
         transition:left 1.5s cubic-bezier(.22,1,.3,1), top 1.5s cubic-bezier(.22,1,.3,1), transform 1.5s cubic-bezier(.22,1,.3,1), opacity .6s, width .8s;
         background:none; border:none; padding:0; text-align:left;
         transform-style:preserve-3d;
@@ -144,7 +144,7 @@
       /* while the tree is formed, cards are repositioned every frame by the
          render loop — position transitions would make them trail behind the
          rotation, so only opacity/filter ease in this mode */
-      body.orbit .card{ transition:opacity .3s ease, filter .3s ease; }
+      body.anchored .card{ transition:opacity .3s ease; }
       body[data-count="many"] .card{ width:clamp(56px,8.4vw,92px); }
       body[data-count="many"] .card figcaption{ display:none; }
       .card .string{
@@ -331,19 +331,6 @@
       #musicBtn[aria-pressed="true"] .ico-off{ display:none; }
       body.ui-hidden .top-actions{ opacity:0; pointer-events:none; }
 
-      /* ---------- first-visit guide: one line, then gone ---------- */
-      #guide{
-        position:fixed; left:50%; bottom:98px; transform:translate(-50%,10px); z-index:25;
-        background:var(--panel); border:1px solid var(--panel-line); color:var(--ink);
-        padding:10px 18px; border-radius:999px; font-size:13px; letter-spacing:.08em; white-space:nowrap;
-        backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-        opacity:0; pointer-events:none; transition:opacity .6s ease, transform .6s ease;
-        box-shadow:0 12px 34px rgba(0,0,0,.4);
-      }
-      #guide.show{ opacity:1; transform:translate(-50%,0); }
-      #guide b{ color:var(--accent); font-weight:700; }
-      @media (max-width:640px){ #guide{ bottom:88px; font-size:12px; max-width:92vw; white-space:normal; text-align:center; } }
-
       /* theme options inside the panel */
       .theme-row{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
       .theme-opt{
@@ -355,49 +342,6 @@
       .theme-opt .dot{ width:20px; height:20px; min-height:20px; border-radius:50%; flex:none; padding:0; border:2px solid rgba(255,255,255,.25); }
       .theme-opt[aria-pressed="true"]{ border-color:var(--accent); color:var(--accent); }
       .theme-opt[aria-pressed="true"] .dot{ border-color:#fff; }
-
-      /* ---------- gift drop & fortune slip ---------- */
-      #giftBox{
-        position:fixed; z-index:56; width:96px; height:100px; min-height:100px; padding:0;
-        background:none; border:none; display:none; transform:translate(-50%,0);
-      }
-      #giftBox.show{ display:block; }
-      #giftBox.drop{ transition:top .95s cubic-bezier(.28,1.25,.44,1); }
-      #giftBox .glow{
-        position:absolute; inset:-26px; border-radius:50%; pointer-events:none;
-        background:radial-gradient(circle, color-mix(in srgb, var(--accent) 38%, transparent), transparent 65%);
-      }
-      #giftBox .gwrap{ position:absolute; left:50%; bottom:8px; transform:translateX(-50%); width:66px; height:76px; display:block; }
-      #giftBox.landed .gwrap{ animation:giftWiggle 1.5s ease-in-out infinite; }
-      @keyframes giftWiggle{ 0%,100%{ transform:translateX(-50%) rotate(-2.6deg); } 50%{ transform:translateX(-50%) translateY(-4px) rotate(2.6deg); } }
-      #giftBox .gbody{
-        position:absolute; left:3px; right:3px; bottom:0; height:46px; border-radius:5px; display:block;
-        background:linear-gradient(165deg,#d2485a,#93222f);
-        box-shadow:inset 0 0 0 1px rgba(255,255,255,.18), 0 14px 26px rgba(0,0,0,.45);
-      }
-      #giftBox .gbody::before{
-        content:""; position:absolute; left:50%; top:0; bottom:0; width:11px; transform:translateX(-50%);
-        background:linear-gradient(90deg,#e9b558,#ffd98a,#e9b558);
-      }
-      #giftBox .glid{
-        position:absolute; left:0; right:0; bottom:44px; height:13px; border-radius:4px; display:block; z-index:2;
-        background:linear-gradient(165deg,#e0566b,#a92c3c);
-        box-shadow:inset 0 0 0 1px rgba(255,255,255,.2);
-      }
-      #giftBox .glid::before{
-        content:""; position:absolute; left:50%; top:0; bottom:0; width:11px; transform:translateX(-50%);
-        background:linear-gradient(90deg,#e9b558,#ffd98a,#e9b558);
-      }
-      #giftBox .gbow{ position:absolute; left:50%; bottom:57px; transform:translateX(-50%); width:32px; height:16px; display:block; z-index:3; }
-      #giftBox .gbow::before, #giftBox .gbow::after{
-        content:""; position:absolute; top:0; width:15px; height:15px;
-        border:3.5px solid #ffd98a; border-radius:50% 50% 50% 4px;
-      }
-      #giftBox .gbow::before{ left:0; transform:rotate(-24deg); }
-      #giftBox .gbow::after{ right:0; transform:rotate(24deg) scaleX(-1); }
-      .fortune-card{ text-align:center; }
-      .fortune-text{ font-family:var(--serif); font-size:21px; line-height:1.95; letter-spacing:.06em; margin:18px 0 8px; }
-      .fortune-count{ font-size:12px; color:var(--ink-faint); letter-spacing:.2em; margin:0; }
 
       /* ---------- gift-link intro ---------- */
       .intro-card{ max-width:min(90vw,540px); text-align:center; padding:12px; }
@@ -481,8 +425,6 @@
     <div id="starHint" aria-hidden="true">点星星写祝福</div>
 
     <div id="cards" aria-label="挂在树上的照片"></div>
-
-    <div id="guide" role="status">点<b>&nbsp;树身&nbsp;</b>掉落礼物 · 点<b>&nbsp;夜空&nbsp;</b>散成星尘</div>
 
     <nav class="dock ui" aria-label="圣诞树控制">
       <button id="toggleBtn" type="button" class="primary">
@@ -595,25 +537,6 @@
       </div>
     </div>
 
-    <!-- Gift that drops from the tree -->
-    <button id="giftBox" type="button" aria-label="打开礼物，抽一张祝福签">
-      <span class="glow" aria-hidden="true"></span>
-      <span class="gwrap" aria-hidden="true"><span class="gbow"></span><span class="glid"></span><span class="gbody"></span></span>
-    </button>
-
-    <!-- Fortune slip -->
-    <div class="overlay" id="fortuneSheet" role="dialog" aria-modal="true" aria-label="祝福签">
-      <div class="sheet fortune-card">
-        <h2>祝福 <span>签</span></h2>
-        <p class="fortune-text" id="fortuneText"></p>
-        <p class="fortune-count" id="fortuneCount"></p>
-        <div class="row">
-          <button class="btn" id="fortuneClose" type="button">收好</button>
-          <button class="btn primary" id="fortuneAgain" type="button">再抽一张</button>
-        </div>
-      </div>
-    </div>
-
     <!-- Gift-link opening -->
     <div class="overlay" id="giftIntro" role="dialog" aria-modal="true" aria-label="为你准备的圣诞树">
       <div class="intro-card">
@@ -646,6 +569,7 @@
           bgTop:"#04101f", bgMid:"#071c33", bgBot:"#0a2e35",
           aurora:["rgba(46,230,168,", "rgba(64,190,255,", "rgba(120,255,214,"],
           leaf:["#2ee6a8","#57f7c3","#1fb98a","#8ffce0","#ffd98a"],
+          branch:["#0e6b4a","#2ee6a8","#6ff5c4","#c8ffee"],
           orn:["#ffd166","#ff5d5d","#5ff2c0","#7fd8ff","#ffe9b0"],
           halo:"rgba(46,230,168,",
           ground:"rgba(140,220,255,"
@@ -654,6 +578,7 @@
           bgTop:"#0d0903", bgMid:"#171006", bgBot:"#241703",
           aurora:["rgba(255,190,80,", "rgba(255,220,150,", "rgba(230,160,60,"],
           leaf:["#d9a441","#ffd166","#b8860b","#ffe9b0","#3f9e6e"],
+          branch:["#8a6414","#d9a441","#ffd166","#ffedb8"],
           orn:["#ffd166","#ff5d5d","#ffe9b0","#ffb347","#fff3d6"],
           halo:"rgba(255,190,80,",
           ground:"rgba(255,214,140,"
@@ -662,6 +587,7 @@
           bgTop:"#04101e", bgMid:"#082238", bgBot:"#0b3049",
           aurora:["rgba(127,216,255,", "rgba(191,233,255,", "rgba(90,170,255,"],
           leaf:["#aee6ff","#7fd8ff","#dff6ff","#5fb8e8","#ffffff"],
+          branch:["#49708c","#7fd8ff","#bfe9ff","#f2fbff"],
           orn:["#bfe9ff","#7fd8ff","#ffffff","#ffd166","#dff6ff"],
           halo:"rgba(127,216,255,",
           ground:"rgba(190,235,255,"
@@ -670,6 +596,7 @@
           bgTop:"#150818", bgMid:"#22102e", bgBot:"#33122b",
           aurora:["rgba(255,158,199,", "rgba(255,194,221,", "rgba(214,140,255,"],
           leaf:["#f2a0bf","#ffc7da","#e98bb0","#ffe6ef","#ffd98a"],
+          branch:["#71536b","#d99dbd","#f4c3d8","#ffe9f2"],
           orn:["#ffc2dd","#ffd166","#ffffff","#ff9ec7","#f7d774"],
           halo:"rgba(255,158,199,",
           ground:"rgba(255,190,220,"
@@ -730,8 +657,10 @@
         sprites = {};
         theme.leaf.forEach(function(col){ sprites[col] = makeSprite(col); });
         theme.orn.forEach(function(col){ if(!sprites[col]) sprites[col] = makeSprite(col); });
-        // champagne-gold sprite for the spiral ribbon, whatever the theme
+        theme.branch.forEach(function(col){ if(!sprites[col]) sprites[col] = makeSprite(col); });
+        // champagne-gold sprites for the spiral ribbon and the tip lights
         sprites.__ribbon = makeSprite("#ffcf7d");
+        sprites.__gold = makeSprite("#ffd98a");
       }
       buildSprites();
 
@@ -834,41 +763,83 @@
       var N = REDUCED ? 2400 : (isMobile ? 4800 : 7800);
       var parts = [];
       function rand(a,b){ return a + Math.random()*(b-a); }
-      /* height-graded leaf colour with a hard ceiling near the top: the
-         palest tint (near-white in the pink theme) is never handed out above
-         v 0.70, and the topmost band is capped at the clearly-pink tint, so
-         no amount of overlap up there can sum or settle to white */
-      function leafCol(v){
-        var ci = (v*3.2 + Math.random()*1.1)|0;
-        if (ci > 3) ci = 3;
-        if (v > 0.70 && ci > 2) ci = 2;
-        if (v > 0.90 && ci > 1) ci = 1;
-        return theme.leaf[ci];
+      /* ---------------- branch skeleton ----------------
+         The tree is no longer a filled cone: it is built from 7 tiers of
+         branch clusters. Every branch is an arc that leaves the trunk,
+         rises a little, then droops at the tip, carrying one or two short
+         forks. Particles live ON the branches — along the arc, on the
+         forks, clustered at the tips — so the gaps between branches stay
+         open and the pink-purple night shows through the layers. Colour
+         runs along the branch: dark purple-grey at the root, cool
+         silver-pink along the lit face, palest at the tip; a few tips
+         carry a champagne-gold light. */
+      var BR_TIERS = 7;
+      var branches = [];
+      for (var L=0; L<BR_TIERS; L++){
+        var vBase = 0.045 + L*0.132;
+        var nBr = [9,8,8,7,6,5,4][L];
+        for (var bi=0; bi<nBr; bi++){
+          var forks = [];
+          var nFk = 1 + (Math.random() < 0.65 ? 1 : 0);
+          for (var fk2=0; fk2<nFk; fk2++){
+            forks.push({ t0:rand(0.45,0.74), dAng:(Math.random()<0.5?-1:1)*rand(0.34,0.62),
+              lenF:rand(0.30,0.48), lift:rand(0.018,0.038), droop:rand(0.028,0.058) });
+          }
+          branches.push({
+            layer:L, vBase:vBase,
+            ang:(bi/nBr)*Math.PI*2 + L*0.62 + rand(-0.14,0.14),
+            lenF:rand(0.80,1.05) * (bi % 2 === 0 ? 1 : 0.86),   // long / short stagger
+            lift:rand(0.035,0.06), droop:rand(0.05,0.095),
+            forks:forks, w:0
+          });
+        }
       }
-      var LAYERS = 9;
+      /* a short leader shoot crowning the trunk, just under the star */
+      for (var ld=0; ld<3; ld++){
+        branches.push({ layer:BR_TIERS, vBase:0.90, ang:ld*2.1 + 0.4, lenF:rand(0.22,0.34),
+          lift:rand(0.07,0.10), droop:rand(0,0.015), forks:[], w:0 });
+      }
+      branches.forEach(function(b){ b.w = b.lenF * (1.25 - b.vBase*0.6); });
+      var brCum = [], brSum = 0;
+      branches.forEach(function(b){ brSum += b.w; brCum.push(brSum); });
+      function pickBranch(){
+        var x = Math.random()*brSum;
+        for (var i=0;i<brCum.length;i++) if (x <= brCum[i]) return branches[i];
+        return branches[branches.length-1];
+      }
+      /* point on a branch: seg 0 = main arc, seg n = fork n-1. Returns
+         cylindrical {r, v, ang} in tree units (r already carries the 0.36
+         silhouette scale). v is shape-independent, so it is safe to bake
+         at build time; r follows the live shape envelope each frame. */
+      function branchPoint(br, seg, t){
+        var R = shapeRadius(br.vBase) * 0.36 * br.lenF;
+        var u = 1 - t;
+        if (seg === 0){
+          return { r: 2*u*t*R*0.55 + t*t*R,
+                   v: br.vBase + 2*u*t*br.lift + t*t*(br.lift*0.35 - br.droop),
+                   ang: br.ang };
+        }
+        var fk = br.forks[seg-1];
+        var base = branchPoint(br, 0, fk.t0);
+        var Lf = R * fk.lenF;
+        var fr = 2*u*t*Lf*0.5 + t*t*Lf;
+        var fv = 2*u*t*fk.lift + t*t*(fk.lift*0.3 - fk.droop);
+        return { r: base.r + fr*Math.cos(fk.dAng),
+                 v: base.v + fv,
+                 ang: base.ang + Math.atan2(fr*Math.sin(fk.dAng), Math.max(0.04, base.r)) };
+      }
+      function slotCol(slot, gold){ return gold ? "__gold" : theme.branch[slot]; }
+
       for (var i=0;i<N;i++){
-        var vRaw = Math.pow(Math.random(), 0.72);          // 0 bottom -> 1 top
-        /* tiered foliage: heights are gently pulled toward 9 layer centres,
-           so the cone reads as stacked skirts / feather tiers with shaded
-           gaps between them instead of one smooth gradient cone */
-        var lv = vRaw * LAYERS;
-        var li = Math.min(LAYERS-1, Math.floor(lv));
-        var lf = lv - li;
-        var v = vRaw*0.42 + ((li + 0.5 + (lf-0.5)*0.42)/LAYERS)*0.58;
-        /* density diet where the cone narrows: the silhouette radius shrinks
-           toward zero at the tip, so an even height distribution packs the
-           top bands into a tiny disc and they saturate into one white mass.
-           Thin progressively — up to ~30% through the upper-middle, and up
-           to ~85% at the very tip — so the top tiers stay sparse enough for
-           the gaps between the nine layers to read through */
-        var thinP = v > 0.85 ? 0.30 + 0.55*smooth((v - 0.85)/0.15)
-                  : v > 0.70 ? 0.30*smooth((v - 0.70)/0.15) : 0;
-        if (Math.random() < thinP) continue;
-        var isGarland = Math.random() < 0.16;
-        var ang = i * 2.39996 + rand(-0.15,0.15);          // golden angle spiral
-        /* two densities: a dense core and a sparse, soft outer halo */
-        var haloP = !isGarland && Math.random() < 0.26;
-        var radF = isGarland ? 1.0 : (haloP ? rand(0.86,1.15) : Math.pow(Math.random(),0.78)*0.86);
+        var br = pickBranch();
+        var seg = 0;
+        if (br.forks.length && Math.random() < 0.30) seg = 1 + ((Math.random()*br.forks.length)|0);
+        /* density runs along the whole arc, with a cluster at the tip */
+        var tt = Math.random() < 0.38 ? 0.68 + Math.random()*0.32 : Math.pow(Math.random(), 0.85);
+        var bp0 = branchPoint(br, seg, tt);
+        var slot = tt < 0.30 ? 0 : (tt < 0.62 ? 1 : (tt < 0.88 ? 2 : 3));
+        var gold = tt > 0.86 && Math.random() < 0.10;
+        var glow = gold || (slot === 3 && Math.random() < 0.5);
         var na = rand(0, Math.PI*2);
         var nr = Math.pow(Math.random(), 0.62);
         var arm = (i % 3) * (Math.PI*2/3);
@@ -884,39 +855,38 @@
           cny = (rand(-1,1) + rand(-1,1)) * 0.5 * 0.16 * (1 - nr*0.55);
         }
         parts.push({
-          v:v, ang:ang, radF:radF, garland:isGarland, halo:haloP,
-          layer:li, shade:(li % 2 === 0 ? 1 : 0.72),
+          br:br, seg:seg, t:tt, v:bp0.v, ang:br.ang,
+          jr:rand(-0.013,0.013), ja:rand(-0.035,0.035), jv:rand(-0.008,0.008),
+          glow:glow, gold:gold, slot:slot,
+          layer:br.layer,
+          shade:(br.layer % 2 === 0 ? 1 : 0.76) * (0.55 + 0.45*tt),
           nx: cnx, nz: cnz, ny: cny + 0.02,
           ex: Math.cos(na)*rand(0.2,1.7), ey: rand(-0.6,0.8), ez: Math.sin(na)*rand(0.2,1.7),
-          delay: Math.random()*0.38,
-          size: isGarland ? rand(1.5,2.6) : rand(0.8,2.1),
-          /* colour grades with height: deeper tones low, pale + champagne high */
-          col: isGarland ? theme.leaf[4] : leafCol(v),
+          /* branches form first — tier by tier, growing from the trunk
+             outward — and only then does the whole tree read as one */
+          delay: Math.min(0.52, br.layer*0.045 + tt*0.16 + Math.random()*0.07),
+          size: gold ? rand(1.6,2.4) : rand(0.8,2.0),
+          col: slotCol(slot, gold),
           tw: rand(0, Math.PI*2), tws: rand(0.6,1.8)
         });
       }
-      /* draw-order split: the dense core renders in plain source-over (hue
-         deepens, never sums to white); only the sparse halo + garland layer
-         keeps additive glow, at budgeted brightness. Above v 0.86 even the
-         halo/garland particles lose additive blending — the cone is so
-         narrow there that any additive stack pools into a white cap, so the
-         whole top band renders source-over only */
-      var coreParts = parts.filter(function(p){ return (!p.halo && !p.garland) || p.v > 0.86; });
-      var glowParts = parts.filter(function(p){ return (p.halo || p.garland) && p.v <= 0.86; });
-      var ORN = isMobile ? 52 : 84;
+      /* draw-order split: branch particles render in plain source-over
+         (hue deepens, never sums to white); only the sparse pale tips and
+         the few champagne-gold tip lights keep additive glow, at budgeted
+         brightness, and never in the topmost band */
+      var coreParts = parts.filter(function(p){ return !p.glow || p.v > 0.90; });
+      var glowParts = parts.filter(function(p){ return p.glow && p.v <= 0.90; });
+      /* champagne tip lights: a sparse few, sitting on branch tips only */
+      var ORN = isMobile ? 22 : 30;
       var orns = [];
       for (var j=0;j<ORN;j++){
-        /* hierarchy, not an even spray: a few large baubles low on the tree,
-           many small light-points everywhere else */
-        var big = j < 14;
-        var ov = big ? rand(0.08,0.60) : rand(0.06,0.92);
+        var obr = branches[(Math.random()*branches.length)|0];
+        var oseg = (obr.forks.length && Math.random() < 0.3) ? 1 + ((Math.random()*obr.forks.length)|0) : 0;
         orns.push({
-          v:ov, ang: rand(0, Math.PI*2),
+          br:obr, seg:oseg, t:rand(0.88,1.0),
           ra: (j/ORN)*Math.PI*2 + rand(-0.06,0.06),
           nx: rand(-1.5,1.5), ny: rand(-0.5,0.65), nz: rand(-1.5,1.5),
-          col: theme.orn[(Math.random()*theme.orn.length)|0],
-          size: big ? rand(9.5,13.5) : rand(3.6,6.6), tw: rand(0,Math.PI*2), delay: Math.random()*0.3,
-          big: big
+          size: rand(2.4,4.4), tw: rand(0,Math.PI*2), delay: Math.random()*0.3
         });
       }
       /* golden ribbon: a champagne light-band spiralling from base to top,
@@ -937,10 +907,7 @@
       var trunkPts = [];
       for (var tq=0; tq<26; tq++) trunkPts.push({ v:(tq/26)*0.1, ox:rand(-0.012,0.012), oz:rand(-0.012,0.012) });
       function recolor(){
-        parts.forEach(function(p){
-          p.col = p.garland ? theme.leaf[4] : leafCol(p.v);
-        });
-        orns.forEach(function(o){ o.col = theme.orn[(Math.random()*theme.orn.length)|0]; });
+        parts.forEach(function(p){ p.col = slotCol(p.slot, p.gold); });
         buildSprites();
       }
 
@@ -952,6 +919,8 @@
       var snow = [];
       for (var k=0;k<snowN;k++){
         var depth = Math.random();
+        /* large near flakes: half as many as before, the rest step down a layer */
+        if (depth > 0.78 && Math.random() < 0.5) depth = 0.5 + Math.random()*0.24;
         snow.push({
           x:Math.random(), y:Math.random(), depth:depth,
           size: 7 + depth*17 + rand(0,5),
@@ -969,7 +938,7 @@
       var bloomG = bloomC.getContext("2d");
       var vigGrad = null;
       /* photo-card driver, registered by the UI script: called every frame
-         with the live projection so cards can orbit the tree in 3D */
+         with the live rotation so the anchored cards can parallax gently */
       var cardDriver = null;
 
       /* ---------------- state ---------------- */
@@ -1094,8 +1063,8 @@
           var bandY = H*(0.05 + b*0.085);
           var amp = H*(0.045 + b*0.02);
           var drift = Math.sin(t*0.11 + b*1.7)*W*0.03;
-          var alpha = (0.16 + 0.07*Math.sin(t*0.35 + b*2.1)) * (b===2?0.7:1);
-          var grad = ctx.createLinearGradient(0, bandY-amp*2.4, 0, bandY+amp*3.6);
+          var alpha = (0.10 + 0.045*Math.sin(t*0.35 + b*2.1)) * (b===2?0.65:1);
+          var grad = ctx.createLinearGradient(0, bandY-amp*3.4, 0, bandY+amp*4.6);
           grad.addColorStop(0, theme.aurora[b%3] + "0)");
           grad.addColorStop(0.45, theme.aurora[b%3] + alpha + ")");
           grad.addColorStop(1, theme.aurora[(b+1)%3] + "0)");
@@ -1161,12 +1130,12 @@
 
         function placeParticle(p){
           var lt = smooth((morph - p.delay)/(1 - p.delay));
+          var bp = branchPoint(p.br, p.seg, p.t);
           var sway = REDUCED ? 0 : Math.sin(t*0.8 + p.v*5 + p.ang)*0.006;
-          var prof = shapeRadius(p.v);
-          var tang = p.ang + p.v*twistNow;
-          var txp = Math.cos(tang) * prof * 0.36 * p.radF + sway;
-          var tzp = Math.sin(tang) * prof * 0.36 * p.radF;
-          var typ = p.v;
+          var tang = bp.ang + p.ja;
+          var txp = Math.cos(tang) * (bp.r + p.jr) + sway;
+          var tzp = Math.sin(tang) * (bp.r + p.jr);
+          var typ = bp.v + p.jv;
           var nxp = (morphTarget===1 && formed===false) ? p.ex : p.nx;
           var nzp = (morphTarget===1 && formed===false) ? p.ez : p.nz;
           if (lt > 0 && formed){
@@ -1180,17 +1149,16 @@
           var cyPx = baseY + (nebCY - baseY)*lt;
           var pr = project(mx*treeH, my*treeH, mz*treeH, cyPx);
           var twinkle = 0.55 + 0.45*Math.sin(t*p.tws*2 + p.tw);
-          /* the cone narrows sharply near the top, so particles crowd into a
-             tiny disc there — fade and shrink them with height so highlights
-             can never pool into a white mass at the treetop */
-          var topT = smooth((p.v - 0.78)/0.22);
-          var size = p.size * pr.sc * (2.4 + twinkle*1.4) * (1 + lt*0.4) * (isMobile ? 0.82 : 1) * (p.halo ? 1.4 : 1) * (1 - topT*0.45);
+          /* the crown is sparse by construction; still fade the very top
+             so nothing can pool into a white cap under the star */
+          var topT = smooth((p.v - 0.80)/0.20);
+          var size = p.size * pr.sc * (2.4 + twinkle*1.4) * (1 + lt*0.4) * (isMobile ? 0.82 : 1) * (p.gold ? 1.25 : 1) * (1 - topT*0.45);
           return { pr:pr, size:size, twinkle:twinkle, lt:lt, topT:topT };
         }
         var i2, p;
-        /* pass 1 — dense core in plain source-over: overlaps deepen the hue
-           instead of adding up to white, so the nine tiers and the branch
-           silhouette stay readable even where the core is thickest */
+        /* pass 1 — branch particles in plain source-over: overlaps deepen
+           the hue instead of adding up to white, so the branch tiers and
+           the gaps of night between them stay readable */
         ctx.globalCompositeOperation = "source-over";
         for (i2=0;i2<coreParts.length;i2++){
           p = coreParts[i2];
@@ -1203,13 +1171,13 @@
           ctx.globalAlpha = Math.min(1, (0.34 + 0.40*pl.twinkle) * (0.9 - pl.lt*0.15) * (0.66 + 0.34*pl.pr.sc) * (isMobile ? 0.9 : 1) * p.shade * (1 - pl.topT*0.58) * lf1);
           ctx.drawImage(sprites[p.col], pl.pr.x - pl.size, pl.pr.y - pl.size, pl.size*2, pl.size*2);
         }
-        /* pass 2 — sparse halo + garland sparkle stay additive but dim:
+        /* pass 2 — pale tips + champagne tip lights stay additive but dim:
            too few of them overlap to pool into white */
         ctx.globalCompositeOperation = "lighter";
         for (i2=0;i2<glowParts.length;i2++){
           p = glowParts[i2];
           var pl2 = placeParticle(p);
-          ctx.globalAlpha = Math.min(1, (0.30 + 0.50*pl2.twinkle) * (0.9 - pl2.lt*0.15) * (0.62 + 0.38*pl2.pr.sc) * (isMobile ? 0.85 : 1) * p.shade * (p.halo ? 0.30 : 0.50) * (1 - pl2.topT*0.5) * litF(p.v));
+          ctx.globalAlpha = Math.min(1, (0.30 + 0.50*pl2.twinkle) * (0.9 - pl2.lt*0.15) * (0.62 + 0.38*pl2.pr.sc) * (isMobile ? 0.85 : 1) * p.shade * (p.gold ? 0.55 : 0.34) * (1 - pl2.topT*0.5) * litF(p.v));
           ctx.drawImage(sprites[p.col], pl2.pr.x - pl2.size, pl2.pr.y - pl2.size, pl2.size*2, pl2.size*2);
         }
         // trunk
@@ -1222,9 +1190,8 @@
         for (var oi=0; oi<orns.length; oi++){
           var o = orns[oi];
           var olt = smooth((morph - o.delay)/(1 - o.delay));
-          var orad = shapeRadius(o.v)*1.03*0.36;
-          var oang = o.ang + o.v*twistNow;
-          var ox = Math.cos(oang)*orad, oz = Math.sin(oang)*orad, oy = o.v;
+          var obp = branchPoint(o.br, o.seg, o.t);
+          var ox = Math.cos(obp.ang)*obp.r, oz = Math.sin(obp.ang)*obp.r, oy = obp.v;
           var ringA = o.ra + nebSpin;
           var orx = Math.cos(ringA)*1.06*nebScale, orz = Math.sin(ringA)*1.06*nebScale;
           var omx = ox + (orx - ox)*olt;
@@ -1233,9 +1200,9 @@
           var ocy = baseY + (nebCY - baseY)*olt;
           var opr = project(omx*treeH, omy*treeH, omz*treeH, ocy);
           var osize = o.size * opr.sc * (1 + 0.12*Math.sin(t*1.6 + o.tw));
-          /* back-side ornaments dim down so the tree reads as a volume */
-          ctx.globalAlpha = (o.big ? 0.66 : 0.58) * Math.max(0.3, Math.min(1, 0.3 + (opr.sc - 0.82)*2.2)) * litF(o.v);
-          ctx.drawImage(sprites[o.col], opr.x - osize, opr.y - osize, osize*2, osize*2);
+          /* back-side tip lights dim down so the tree reads as a volume */
+          ctx.globalAlpha = 0.62 * Math.max(0.3, Math.min(1, 0.3 + (opr.sc - 0.82)*2.2)) * litF(oy);
+          ctx.drawImage(sprites.__gold, opr.x - osize, opr.y - osize, osize*2, osize*2);
           ctx.globalAlpha = 1;
           ctx.fillStyle = "rgba(255,255,255,.45)";
           ctx.beginPath(); ctx.arc(opr.x, opr.y, Math.max(0.7, osize*0.12), 0, 6.283); ctx.fill();
@@ -1255,8 +1222,8 @@
                the front, a bright leading edge, fully lit behind it */
             var rLit = litF(rp.v);
             var rEdge = ignite < 1 ? Math.exp(-Math.pow((rp.v - ignite*1.05)*7, 2)) : 0;
-            var rsize = (2.0 + shim*1.5) * rpr.sc * (isMobile ? 0.85 : 1) * (1 + rEdge*0.9);
-            ctx.globalAlpha = Math.min(1, 0.6 * ribFade * shim * (0.16 + 0.84*rFront) * (rLit + rEdge*0.85) * (1 - 0.55*smooth((rp.v - 0.84)/0.16)));
+            var rsize = (1.05 + shim*0.75) * rpr.sc * (isMobile ? 0.85 : 1) * (1 + rEdge*0.9);
+            ctx.globalAlpha = Math.min(1, 0.5 * ribFade * shim * (0.16 + 0.84*rFront) * (rLit + rEdge*0.85) * (1 - 0.55*smooth((rp.v - 0.84)/0.16)));
             ctx.drawImage(sprites.__ribbon, rpr.x - rsize, rpr.y - rsize, rsize*2, rsize*2);
           }
         }
@@ -1317,8 +1284,8 @@
           ctx.fillRect(starPr.x - treeH*0.55, starPr.y - treeH*0.55, treeH*1.1, treeH*1.1);
         }
 
-        /* photo cards orbit with the tree: the UI script positions them
-           through this same projection, so drag + auto-rotation stay in sync */
+        /* photo cards hang anchored at the tree's flanks: the UI script
+           gives them a slight parallax against the live rotation */
         if (cardDriver) cardDriver({ project:project, treeH:treeH, baseY:baseY, nebCY:nebCY, morph:morph, rotY:rotY, W:W, H:H, lit:(0.10 + 0.90*ignite) });
 
         /* cinematic bloom: downsample the scene, blur by resampling, and add
@@ -1364,7 +1331,7 @@
           ctx.translate(f.x*W, f.y*H);
           ctx.rotate(f.rot);
           ctx.scale(1, 0.45 + 0.55*Math.abs(Math.sin(f.tum)));
-          ctx.globalAlpha = 0.10 + f.depth*0.44;
+          ctx.globalAlpha = 0.08 + f.depth*0.36;
           var fs = f.size;
           ctx.drawImage(sprArr[f.spr], -fs/2, -fs/2, fs, fs);
           ctx.restore();
@@ -1412,24 +1379,11 @@
           if (trail.length > 90) trail.splice(0, trail.length-90);
         }
       });
-      var giftHandler = null;
-      function hitTree(x, y){
-        if (!lastTreeH) return false;
-        var v = (lastBaseY - y)/lastTreeH;
-        if (v < -0.04 || v > 1.06) return false;
-        var vv = Math.max(0, Math.min(1, v));
-        var r = shapeRadius(vv)*0.36*lastTreeH;
-        return Math.abs(x - W/2) < r + 30;
-      }
-      function endDrag(e){
+      function endDrag(){
         if (!dragging) return;
         dragging = false;
-        var quick = performance.now() - downT < 350;
-        if (quick && moved < 8){
-          // tap on the tree body drops a gift; tap on empty sky scatters / gathers
-          if (morphTarget === 0 && giftHandler && e && hitTree(e.clientX, e.clientY)){ giftHandler(); return; }
-          setMorph(morphTarget === 0);
-        }
+        /* a tap changes nothing and triggers nothing — only dragging
+           rotates the tree; scatter / gather lives on the dock button */
       }
       canvas.addEventListener("pointerup", endDrag);
       canvas.addEventListener("pointercancel", function(){ dragging = false; });
@@ -1463,7 +1417,7 @@
           document.body.classList.toggle("ui-hidden");
         }
         if (e.key === "Escape"){
-          ["lightbox","wishSheet","customSheet","fortuneSheet","giftIntro","giftSheet"].forEach(function(id){
+          ["lightbox","wishSheet","customSheet","giftIntro","giftSheet"].forEach(function(id){
             var el = document.getElementById(id);
             if (el) el.classList.remove("open");
           });
@@ -1502,7 +1456,6 @@
           if (igniteAnim) return;
           igniteAnim = { t0: performance.now(), dur: REDUCED ? 500 : 3200, done: done || null };
         },
-        setGiftHandler:function(fn){ giftHandler = fn; },
         setCardDriver:function(fn){ cardDriver = fn; },
         isFormed:function(){ return morphTarget===0; }
       };
@@ -1531,41 +1484,24 @@
       var userPhotos = [];
       var photos = DEFAULTS.slice();
 
-      // one slot per photo: rows of two flanking the trunk, heights spread down the tree
+      /* one slot per photo: anchored on the two flanks of the mid-lower
+         tree — alternating sides, staggered heights, crown left empty */
       function slotFor(i, n){
-        var rows = Math.ceil(n/2);
-        var row = Math.floor(i/2);
-        var v = rows === 1 ? 0.46 : 0.80 - (row/(rows-1))*0.52;
-        var frac = 0.60 + 0.32*Math.abs(Math.sin(i*2.7 + 1.1));
-        if (i === n-1 && n % 2 === 1) return { v:v, side:0, frac:0 };
-        return { v:v, side:(i % 2 === 0) ? -1 : 1, frac:frac };
-      }
-      /* orbit anchors: every card owns a height on the tree and an angle in
-         the tree's own rotating frame, so it circles the trunk with the tree */
-      var cardAnchors = [];
-      function buildAnchors(n){
-        cardAnchors = [];
-        for (var i=0;i<n;i++){
-          var s = slotFor(i, n);
-          cardAnchors.push({ v:s.v, ang:(i + 0.5) * (Math.PI*2/Math.max(1,n)) + 0.35 });
-        }
+        var side = (i % 2 === 0) ? -1 : 1;
+        var pair = Math.floor(i/2);
+        var v = 0.60 - pair*0.155 - (i % 2)*0.05;
+        if (v < 0.14) v = 0.14 + (i % 3)*0.025;
+        return { v:v, side:side, frac:1.0 };
       }
       function layoutCard(btn, i, n){
         var s = slotFor(i, n);
         var W = window.innerWidth, H = window.innerHeight;
         var G = T.getGeom();
-        if (W <= 640){
-          /* small screens: lift and slightly compress the hanging band so the
-             lowest row's captions stay clear of the guide bubble and the dock */
-          s.v = 0.86 - (0.80 - s.v) * 0.88;
-        }
         var radiusPx = T.getShapeRadius(s.v) * 0.36 * G.treeH;
-        /* near the narrow treetop the silhouette alone would put a row's two
-           cards on top of each other — enforce a minimum spread, and keep
-           every card fully inside the viewport */
+        /* cards hang just clear of the branch tips: enforce a minimum
+           spread, and keep every card fully inside the viewport */
         var cardW = btn.offsetWidth || Math.max(52, Math.min(106, W*0.095));
-        var off = s.frac * radiusPx * 1.10;
-        if (s.side !== 0) off = Math.max(off, cardW*0.58 + 8);
+        var off = Math.max(s.frac * radiusPx * 1.10 + cardW*0.30, cardW*0.58 + 8);
         var x = G.cx + s.side * off;
         x = Math.max(cardW/2 + 4, Math.min(W - cardW/2 - 4, x));
         var y = G.baseY - s.v * G.treeH;
@@ -1596,7 +1532,6 @@
       function renderCards(){
         cardsEl.innerHTML = "";
         var show = photos.slice(0, photoCount);
-        buildAnchors(show.length);
         document.body.setAttribute("data-count", photoCount >= 9 ? "many" : "few");
         show.forEach(function(ph, i){
           var btn = document.createElement("button");
@@ -1682,107 +1617,34 @@
       });
       renderCards();
 
-      /* ================= photo cards orbit the tree =================
-         Called by the render loop every frame with the tree's own projection.
-         Each card is anchored at (angle, height) in the rotating frame:
-         front cards are full-size and bright; as a card swings behind the
-         trunk it shrinks, dims, blurs slightly and drops in z-order, so it
-         reads as genuinely going around the tree — drag and auto-rotation
-         both stay in sync because both feed the same rotY. */
-      var orbitCleared = false;
+      /* ================= photo cards: anchored flanks + gentle parallax =================
+         Called by the render loop every frame with the live rotation. The
+         cards never orbit: each one stays pinned to its flank slot in the
+         mid-lower tree, always facing the viewer at full clarity. Dragging
+         only lends a slight per-card shift and tilt — a whisper of depth
+         against the rotating branches behind them. */
+      var parOn = false;
       T.setCardDriver(function(S){
-        if (document.body.classList.contains("scattered")){
-          document.body.classList.remove("orbit");
-          if (!orbitCleared){
-            orbitCleared = true;
-            for (var ci=0; ci<cardsEl.children.length; ci++){
-              var cel = cardsEl.children[ci];
-              cel.style.opacity = ""; cel.style.filter = ""; cel.style.zIndex = ""; cel.style.pointerEvents = "";
+        var active = !document.body.classList.contains("scattered") && S.morph < 0.03;
+        document.body.classList.toggle("anchored", active);
+        var kids = cardsEl.children;
+        if (!active){
+          if (parOn){
+            parOn = false;
+            for (var j=0;j<kids.length;j++){
+              kids[j].style.setProperty("--px", "0px");
+              kids[j].style.opacity = "";
             }
           }
           return;
         }
-        orbitCleared = false;
-        document.body.classList.toggle("orbit", S.morph < 0.03);
-        var kids = cardsEl.children;
+        parOn = true;
         for (var i=0;i<kids.length;i++){
-          var a = cardAnchors[i];
-          if (!a) continue;
-          var el = kids[i];
-          var rPx = Math.max(T.getShapeRadius(a.v) * 0.36 * S.treeH * 1.22, S.treeH * 0.15);
-          var pr = S.project(Math.cos(a.ang)*rPx, a.v*S.treeH, Math.sin(a.ang)*rPx, S.baseY + (S.nebCY - S.baseY)*S.morph);
-          var front = Math.max(0, Math.min(1, 0.5 - pr.d/(2*rPx)));
-          var phiDeg = (a.ang + S.rotY) * 180/Math.PI;
-          var ry = ((phiDeg + 90 + 540) % 360) - 180;
-          var cs = Math.max(0.6, Math.min(1.22, pr.sc * (0.76 + 0.32*front)));
-          el.style.setProperty("--tx", (pr.x/S.W*100).toFixed(2) + "%");
-          el.style.setProperty("--ty", ((pr.y - 36)/S.H*100).toFixed(2) + "%");
-          el.style.setProperty("--ry", ry.toFixed(1) + "deg");
-          el.style.setProperty("--rot", (Math.cos(a.ang + S.rotY)*3.2).toFixed(2) + "deg");
-          el.style.setProperty("--cs", cs.toFixed(3));
-          el.style.opacity = ((0.22 + 0.78*Math.pow(front, 1.15)) * (S.lit == null ? 1 : S.lit)).toFixed(3);
-          el.style.filter = "brightness(" + (0.55 + 0.5*front).toFixed(3) + ") blur(" + ((1-front)*1.1).toFixed(2) + "px)";
-          el.style.zIndex = String(Math.round(5 + front*9));
-          el.style.pointerEvents = front < 0.16 ? "none" : "auto";
+          var ph = Math.sin(S.rotY*0.9 + i*2.39);
+          kids[i].style.setProperty("--px", (ph*9).toFixed(1) + "px");
+          kids[i].style.setProperty("--ry", (ph*5.5).toFixed(1) + "deg");
+          kids[i].style.opacity = (0.30 + 0.70*(S.lit == null ? 1 : S.lit)).toFixed(3);
         }
-      });
-
-      /* ================= tap the tree: a gift drops, open it for a fortune slip ================= */
-      var FORTUNES = [
-        "愿你眼里有光，心里有雪落的声音。",
-        "新的一年，先爱自己，再爱世界。",
-        "愿所求皆如愿，所行皆坦途。",
-        "冬天从这里开始，春天已经在路上。",
-        "愿你被这个世界温柔以待，也温柔待人。",
-        "把烦恼留在旧雪里，把好运挂上枝头。",
-        "愿你有热可可的暖，也有看雪的闲。",
-        "星光不负赶路人，时光不负有心人。",
-        "愿你的冬天，有人陪你看第一场雪。",
-        "平安喜乐，万事胜意，岁岁年年。",
-        "愿你走过的路，每一步都算数。",
-        "把愿望说给圣诞树听，它替你保密，也替你实现。",
-        "愿新年胜旧年，欢愉且胜意。",
-        "你值得所有的灯火，和所有的偏爱。",
-        "愿寒冬过后，春风十里都向着你。",
-        "今夜星光作证：你的好运，正在派送。"
-      ];
-      var fortuneSeen = {}, fortuneTotal = 0, lastFortune = -1;
-      var giftBoxEl = document.getElementById("giftBox");
-      var giftBusy = false;
-      T.setGiftHandler(function(){
-        if (giftBusy) return;
-        giftBusy = true;
-        var G = T.getGeom();
-        giftBoxEl.classList.remove("landed", "drop");
-        giftBoxEl.style.left = G.cx + "px";
-        giftBoxEl.style.top = (G.baseY - G.treeH*0.52) + "px";
-        giftBoxEl.classList.add("show");
-        void giftBoxEl.offsetWidth;
-        giftBoxEl.classList.add("drop");
-        giftBoxEl.style.top = (window.innerHeight*0.78) + "px";
-        setTimeout(function(){ giftBoxEl.classList.add("landed"); }, 990);
-      });
-      function drawFortune(){
-        var idx;
-        do { idx = (Math.random()*FORTUNES.length)|0; } while (FORTUNES.length > 1 && idx === lastFortune);
-        lastFortune = idx;
-        if (!fortuneSeen[idx]){ fortuneSeen[idx] = true; fortuneTotal++; }
-        document.getElementById("fortuneText").textContent = FORTUNES[idx];
-        document.getElementById("fortuneCount").textContent = "已收集 " + fortuneTotal + " / " + FORTUNES.length + " 条祝福签";
-      }
-      giftBoxEl.addEventListener("click", function(){
-        if (!giftBoxEl.classList.contains("landed")) return;
-        giftBoxEl.classList.remove("show", "drop", "landed");
-        giftBusy = false;
-        drawFortune();
-        document.getElementById("fortuneSheet").classList.add("open");
-      });
-      document.getElementById("fortuneAgain").addEventListener("click", drawFortune);
-      document.getElementById("fortuneClose").addEventListener("click", function(){
-        document.getElementById("fortuneSheet").classList.remove("open");
-      });
-      document.getElementById("fortuneSheet").addEventListener("click", function(e){
-        if (e.target === this) this.classList.remove("open");
       });
 
       /* ================= customize panel ================= */
@@ -1851,19 +1713,6 @@
           try { if (document.execCommand("copy")) done(); } catch(e){}
         }
       });
-
-      /* ================= first-visit guide: one line, then gone ================= */
-      var guide = document.getElementById("guide");
-      var guideHidden = false;
-      function hideGuide(){
-        if (guideHidden) return;
-        guideHidden = true;
-        guide.classList.remove("show");
-      }
-      setTimeout(function(){ if (!guideHidden) guide.classList.add("show"); }, 1100);
-      setTimeout(hideGuide, 7600);
-      document.getElementById("scene").addEventListener("pointerdown", hideGuide);
-      document.querySelector(".dock").addEventListener("click", hideGuide);
 
       /* ================= music box: 4 tracks, real harmonics + reverb ================= */
       var FREQ = {
